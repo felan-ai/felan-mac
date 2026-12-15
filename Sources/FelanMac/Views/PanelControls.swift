@@ -162,7 +162,7 @@ struct PanelIconButton: View {
 
 struct PanelHeader<Actions: View>: View {
   var title: String
-  var summary: String
+  var summary: String?
   var dimMark = false
   @ViewBuilder var actions: Actions
 
@@ -175,11 +175,13 @@ struct PanelHeader<Actions: View>: View {
           .font(.system(size: 13, weight: .semibold))
           .frame(height: 17)
           .accessibilityAddTraits(.isHeader)
-        Text(verbatim: summary)
-          .font(.system(size: 11))
-          .foregroundStyle(.secondary)
-          .lineLimit(1)
-          .frame(height: 14)
+        if let summary {
+          Text(verbatim: summary)
+            .font(.system(size: 11))
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .frame(height: 14)
+        }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       actions

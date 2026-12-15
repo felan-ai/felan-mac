@@ -32,7 +32,7 @@ struct PanelRootView: View {
 
   private var home: some View {
     VStack(spacing: 0) {
-      PanelHeader(title: "Felan", summary: summary) {
+      PanelHeader(title: "Felan") {
         if !model.sessions.isEmpty { NewSessionMenu(model: model, prominent: false) }
         appMenu
       }
@@ -47,7 +47,8 @@ struct PanelRootView: View {
 
   private var stopped: some View {
     VStack(spacing: 0) {
-      PanelHeader(title: "Felan", summary: summary, dimMark: true) { appMenu }
+      PanelHeader(title: "Felan", summary: SessionPresentation.headerSummary(model.sessions, daemon: model.daemon),
+                  dimMark: true) { appMenu }
       Text("Start the daemon to see your sessions and use voice.")
         .foregroundStyle(.secondary)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -61,10 +62,6 @@ struct PanelRootView: View {
       .padding(.horizontal, 10)
       .padding(.vertical, 12)
     }
-  }
-
-  private var summary: String {
-    SessionPresentation.headerSummary(model.sessions, daemon: model.daemon)
   }
 
   private var search: some View {
