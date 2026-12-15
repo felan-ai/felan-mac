@@ -55,6 +55,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, AppPresenting {
   func showPanel() {
     guard !model.panelOpen else { return }
     model.panelOpen = true
+    // Build the content now so the panel opens at its full height.
+    panel.contentView?.layoutSubtreeIfNeeded()
     place(panel)
     panel.makeKeyAndOrderFront(nil)
     statusItem?.button?.highlight(true)

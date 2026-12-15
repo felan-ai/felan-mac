@@ -8,6 +8,12 @@ struct PanelRootView: View {
   private var palette = PanelPalette()
 
   var body: some View {
+    // A hidden panel keeps its window, and SwiftUI keeps laying out content that is never shown, which
+    // costs a third of a core during calls. Building the content only while open avoids that.
+    if model.panelOpen { content }
+  }
+
+  private var content: some View {
     GlassEffectContainer(spacing: 0) {
       VStack(spacing: 0) {
         if model.daemon == .stopped || model.daemon == .starting {
