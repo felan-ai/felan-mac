@@ -6,7 +6,34 @@ the limits of your subscriptions. Clicking a session opens it in your
 terminal, and holding right ⌥ lets you talk to your sessions through Felan
 Voice.
 
-There is no app yet. This repository holds its design.
+This repository contains the Swift app and its design mock.
+
+## Building the app
+
+Use macOS 26 or later and Xcode 27 with Swift 6.2 or later. Install
+[Felan Code](https://github.com/felan-ai/felan) to use sessions and voice.
+
+```bash
+swift build          # Build the Swift package
+swift test           # Run the tests
+./scripts/run.sh     # Install a debug build in ~/Applications and open it
+./scripts/bundle.sh  # Build and sign the release bundle at build/Felan.app
+```
+
+Click the Felan icon in the menu bar to open the panel. Use `⌘,` while the
+panel is open to show Settings. The local bundle has an ad-hoc signature
+for development and is not notarized.
+
+macOS refuses notification permission to the app when it runs from
+`build/`, so use `run.sh`, which installs the app in `~/Applications`.
+
+macOS ties the microphone, Accessibility and other permissions to the
+app's signature. An ad-hoc signature changes with every build, so each
+rebuild loses them. `run.sh` signs with your "Apple Development"
+certificate when your keychain has one, and `FELAN_SIGN_IDENTITY` picks
+another certificate. If Felan is switched on in Accessibility but the key
+doesn't work, the entry belongs to an older signature. Remove Felan from
+the list and allow it again.
 
 ## Design mock
 
