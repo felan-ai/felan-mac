@@ -176,10 +176,11 @@ import Testing
   @Test func mapsMissingOrStaleSocketToNotRunning() async throws {
     let path = "/tmp/fm-\(UUID().uuidString)/ipc.sock"
     await #expect(throws: DaemonError.notRunning) { try await DaemonClient(socketPath: path).connect() }
-    let listener = try FakeDaemonListener()
-    listener.close()
-    defer { listener.removeDirectory() }
-    await #expect(throws: DaemonError.notRunning) { try await DaemonClient(socketPath: listener.path).connect() }
+    // A stale socket is bound with nothing listening. Closing a listening socket is not enough: a
+    // process that another test starts at the same moment can inherit it and keep it listening.
+    let stale = try FakeDaemonListener(listening: false)
+    defer { stale.close(); stale.removeDirectory() }
+    await #expect(throws: DaemonError.notRunning) { try await DaemonClient(socketPath: stale.path).connect() }
   }
 
   @Test func makesLowercaseUUIDv7WithUnixMillisecondTimestamp() throws {
@@ -239,7 +240,7 @@ private struct FakeDaemonListener: Sendable {
   private let descriptor: Int32
   private let directory: URL
 
-  init() throws {
+  init(listening: Bool = true) throws {
     let directory = URL(fileURLWithPath: "/tmp/fm-\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
     let path = directory.appending(path: "ipc.sock").path
@@ -260,7 +261,7 @@ private struct FakeDaemonListener: Sendable {
     let status = withUnsafePointer(to: &address) {
       $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { Darwin.bind(fd, $0, length) }
     }
-    guard status == 0, Darwin.listen(fd, 2) == 0 else { throw FakeDaemonError("bind or listen failed: \(errno)") }
+    guard status == 0, !listening || Darwin.listen(fd, 2) == 0 else { throw FakeDaemonError("bind or listen failed: \(errno)") }
     self.descriptor = fd
     self.directory = directory
     self.path = path
