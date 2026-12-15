@@ -24,6 +24,9 @@ Click the Felan icon in the menu bar to open the panel. Use `⌘,` while the
 panel is open to show Settings. The local bundle has an ad-hoc signature
 for development and is not notarized.
 
+[docs/release.md](docs/release.md) describes how to sign, notarize and
+package the app for download.
+
 macOS refuses notification permission to the app when it runs from
 `build/`, so use `run.sh`, which installs the app in `~/Applications`.
 
