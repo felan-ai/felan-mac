@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-look="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Felan for Mac | Design mock</title>
+<style>
+%%CSS%%
+%%ICONS%%
+</style>
+</head>
+<body>
+
+<section class="desk" aria-label="Mac desktop with the Felan menu bar app">
+  <div class="menubar">
+    <span><i class="i i-apple-logo" style="font-size:15px"></i></span><span class="app" id="appname">Zed</span><span>File</span><span>Edit</span><span>Selection</span><span>View</span><span>Go</span><span>Window</span><span>Help</span>
+    <div class="right">
+      <button class="status-item" id="item" data-act="toggle"></button>
+      <span><i class="i i-battery-75percent" style="font-size:16px"></i></span>
+      <span><i class="i i-wifi" style="font-size:14px"></i></span>
+      <span><i class="i i-magnifyingglass" style="font-size:13.5px"></i></span>
+      <span><i class="i i-switch-2" style="font-size:14px"></i></span><i class="mic-dot" id="micdot" hidden></i>
+      <span class="num" style="padding-right:0">Mon 14 Dec&ensp;17:42</span>
+    </div>
+  </div>
+
+  <div class="win" aria-hidden="true">
+    <div class="tb"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><b>auth</b><span>fix/refresh-race</span></div>
+    <div class="tree">
+      <div><i class="i i-chevron-down" style="font-size:9px"></i>src</div>
+      <div class="in"><i class="i i-doc" style="font-size:11px"></i>client.ts</div>
+      <div class="in on"><i class="i i-doc" style="font-size:11px"></i>refresh.ts</div>
+      <div class="in"><i class="i i-doc" style="font-size:11px"></i>session.ts</div>
+      <div class="in"><i class="i i-doc" style="font-size:11px"></i>store.ts</div>
+      <div><i class="i i-chevron-down" style="font-size:9px"></i>test</div>
+      <div class="in"><i class="i i-doc" style="font-size:11px"></i>refresh.test.ts</div>
+      <div class="in"><i class="i i-doc" style="font-size:11px"></i>tabs.e2e.ts</div>
+      <div><i class="i i-chevron-right" style="font-size:9px"></i>migrations</div>
+      <div><i class="i i-doc" style="font-size:11px"></i>package.json</div>
+      <div><i class="i i-doc" style="font-size:11px"></i>README.md</div>
+    </div>
+    <pre class="code" id="code"></pre>
+    <div class="sb"><span>refresh.ts</span><span class="num">19:47</span><span>TypeScript</span></div>
+  </div>
+
+  <div class="term pop gone" id="term" role="region" aria-label="Terminal window">
+    <div class="tb"><span class="lights"><button class="light" data-act="close-term" aria-label="Close window" title="Close" style="--dot:#ff5f57"></button><i style="--dot:#febc2e"></i><i style="--dot:#28c840"></i></span><span id="termtitle"></span></div>
+    <pre id="termtext"></pre>
+    <div class="tin"><span class="go">›</span><span class="tcaret"></span></div>
+    <div class="tst" id="termstatus"></div>
+  </div>
+
+  <div class="settings pop gone" id="settings" role="dialog" aria-label="Felan Settings">
+    <div class="tb"><span class="lights"><button class="light" data-act="close-settings" aria-label="Close Settings" title="Close" style="--dot:#ff5f57"></button><i></i><i></i></span><b>Felan Settings</b></div>
+    <div class="sbody" id="settingsbody"></div>
+  </div>
+
+  <div class="panel glass pop gone" id="panel" role="dialog" aria-label="Felan" tabindex="-1">
+    <header class="ph" id="head"></header>
+    <div class="search" id="searchbox" hidden><i class="i i-magnifyingglass"></i><input id="q" type="text" role="combobox" aria-label="Search sessions" aria-expanded="true" aria-controls="results" aria-autocomplete="list" placeholder="Search sessions" autocomplete="off" spellcheck="false"><button class="clear" id="clear" data-act="clear" aria-label="Clear search" title="Clear search" hidden><i class="i i-xmark-circle-fill"></i></button></div>
+    <div id="view" style="display:contents"></div>
+    <div class="dock" id="dock">
+      <button class="call" id="startcall" data-act="call"><i class="i i-waveform"></i>Start call<span class="key">or hold right ⌥ to talk</span></button>
+      <div class="livebox" id="livebox" hidden><div id="docklive"></div><div class="caps" id="dockcaps" tabindex="-1"></div></div>
+    </div>
+  </div>
+
+  <div class="hud glass pop gone" id="hud" role="region" aria-label="Felan voice"><div id="hudlive"></div><div class="caps" id="hudcaps" tabindex="-1"></div></div>
+  <p class="vh" id="said" aria-live="polite"></p>
+  <div class="menu glass pop gone" id="menu" role="menu" tabindex="-1" aria-label="Actions"></div>
+  <button class="banner glass gone" id="banner" data-act="banner"><span class="appicon"><svg width="25" height="26" viewBox="0 0 224 234" fill="currentColor" aria-hidden="true"><path d="M99.6 6.1C91.9 7.2 80.5 10.4 72.8 13.5C66.8 15.9 51.4 24.5 50.6 25.9C50.3 26.3 51.9 28.8 54.1 31.5C59.7 38.5 62.5 48.1 61.6 57.1L61 64L67.2 58.9C80.3 48.3 95.4 42.9 112.5 42.7C124.4 42.6 132.1 44.4 143.5 49.9C181.3 68.2 195.1 114.4 173.8 151.2C166.3 164.2 152.9 175.9 139.1 181.5C98 198.2 50.8 172.3 42.4 128.4C39.8 114.7 41.2 98.6 46 87.4C47.1 84.9 48 82.7 48 82.5C48 82.4 45.2 83.4 41.8 84.8C34 88.1 22.1 88.4 15 85.6C12.5 84.7 9.9 83.8 9.1 83.7C5.5 83.2 2.3 108.9 3.9 124.7C12.3 206.7 105.5 251.8 173.4 206.6C206.3 184.7 225.2 144.3 221 104.9C216.2 59.9 188.7 24 148.7 10.5C134.2 5.7 114.7 3.9 99.6 6.1Z"/><path d="M16.5 30.4C7.6 34.5 3 41.9 3 51.7C3.1 69.8 22.7 80.7 38 71.2C49.9 63.8 52.4 46.8 43.2 35.8C39.7 31.7 31.6 28 26 28C23.4 28 19.4 29 16.5 30.4Z"/><path d="M104 85.9C95.7 88.4 88.4 95.7 85 104.6C77.8 123.8 92.1 144.2 112.9 144.2C144.1 144.2 153.2 100.7 124.7 87.4C119.3 84.9 109.6 84.2 104 85.9Z"/></svg></span><span class="txt"><time>now</time><b>Billing webhook migration</b><p>Keep the old webhook endpoint while clients migrate?</p></span></button>
+</section>
+
+<nav class="scenes" aria-label="Scenes">
+  <strong>Felan for Mac</strong>
+  <button data-scene="panel">Panel</button>
+  <button data-scene="notify">Question</button>
+  <button data-scene="hold">Hold to talk</button>
+  <button data-scene="call">Voice call</button>
+  <span class="gap"></span>
+  <button data-scene="setup">First run</button>
+  <button data-scene="settings">Settings</button>
+  <button data-scene="empty">Empty</button>
+  <button data-scene="limit">Limit</button>
+  <button data-scene="mic">Mic blocked</button>
+  <button data-scene="dropped">Call dropped</button>
+  <button data-scene="fail">Can't open</button>
+  <button data-scene="stopped">Stopped</button>
+  <span class="look"><button id="look" data-act="look"></button></span>
+</nav>
+
+<main class="notes">
+  <h1>A menu bar app for your Felan sessions</h1>
+  <p>Everything above is clickable and drawn at the size macOS would show it. Click a session to open it in your terminal, or type to search. Hold the real right ⌥ key on your keyboard to talk, or double-tap it to start and end a call. Sessions, speech and the terminal window are stand-ins.</p>
+
+  <h2>Menu bar icon</h2>
+  <p>The same mark as the Omarchy panel. Color appears only when a session waits for you or the mic is open.</p>
+  <div class="icons" id="icons"></div>
+
+  <h2>How to build it</h2>
+  <dl class="defs">
+    <div><dt>Language</dt><dd><b>Swift 6 with SwiftUI</b>, in an AppKit shell for the menu bar item and the two floating panels. The voice panel must not take the keyboard from your editor, which needs a non-activating <code>NSPanel</code>. Glass, notifications and permissions come from macOS without a bundled browser.</dd></div>
+    <div><dt>Repository</dt><dd><b>Its own, <code>felan-ai/felan-mac</code></b>, the way <code>omarchy-agent</code> is. It needs Xcode, macOS runners, signing and notarization, and it ships on its own schedule. It shares only socket protocols with Felan.</dd></div>
+    <div><dt>Sessions</dt><dd>The app connects to the daemon's local socket like the Omarchy panel and uses the same <code>sessions.list</code> and limits operations. Search filters the listed sessions in the app, the way <code>felan --resume</code> does, because the daemon has no search operation. The question under a waiting session comes from that session's snapshot, where the voice tool reads it too.</dd></div>
+    <div><dt>Voice</dt><dd>The app starts <code>felan voice --background</code> and connects to its control socket. The existing engine keeps the call, echo cancellation and the key. The app only draws the state and sends commands. Right ⌥ works in every app once this app reports itself as the focused window, which the protocol already allows.</dd></div>
+    <div><dt>Requires</dt><dd>macOS 26 or later and an installed Felan. Distributed as a signed, notarized download and a Homebrew cask.</dd></div>
+  </dl>
+
+  <h2>Opening a session</h2>
+  <p>Clicking a session runs <code>felan --session &lt;id&gt;</code> in the session's folder, as the Omarchy panel does. New session runs <code>felan</code> in the folder you pick. What changes is the terminal that runs it. None of this needs a Felan change.</p>
+  <dl class="defs">
+    <div><dt>herdr</dt><dd>Felan already reports its session ID to herdr from every pane, so <code>herdr agent list</code> shows which pane has which session. If the session is open, the app runs <code>herdr agent focus</code> on that pane. Otherwise it creates a tab with <code>herdr tab create --cwd</code> and starts Felan there with <code>herdr pane run</code>. herdr draws inside a terminal, so the app also brings that terminal to the front.</dd></div>
+    <div><dt>Other terminals</dt><dd>WezTerm through <code>wezterm start --cwd</code>. Terminal and iTerm2 through AppleScript, so macOS asks once to let Felan control them. Anything else through a custom command with <code>{folder}</code> and <code>{felan}</code>, which the app quotes. The menu lists only the terminals that are installed.</dd></div>
+    <div><dt>Default</dt><dd>On first run the app picks herdr when a herdr server is running. It finds the terminal herdr runs in by walking up from the herdr client's process to an app such as <code>wezterm-gui</code>. Without herdr it picks the terminal that runs a Felan session right now, and otherwise Terminal. First run shows the pick, and Settings changes it.</dd></div>
+    <div><dt>PATH</dt><dd>Apps opened from the Dock get a short PATH without <code>~/.local/bin</code> or Homebrew. The app asks your login shell where <code>felan</code>, <code>herdr</code> and <code>wezterm</code> are, and Settings shows what it found.</dd></div>
+    <div><dt>Failures</dt><dd>If the command fails, the panel names the session, shows the exit code, and offers Try again and Settings.</dd></div>
+  </dl>
+
+  <h2>What Felan needs first</h2>
+  <p>The voice control protocol was written for the TUI. These changes belong in the Felan repository.</p>
+  <dl class="defs">
+    <div><dt>Mute</dt><dd>The engine reports <code>micMuted</code> but has no command to change it. The mute button needs one.</dd></div>
+    <div><dt>Working state</dt><dd>After you release the key, the engine reports the same state as idle until it speaks. The app needs to know a request is in progress to show "Working on it".</dd></div>
+    <div><dt>Sound level</dt><dd>The status has no mic or speaker level. Without it the waveform is only decoration and can't show that your mic works.</dd></div>
+    <div><dt>Compatible changes</dt><dd>Both sides close the connection on an unknown field or command. Adding any of the above would break an older TUI, so the hello needs to agree on features first.</dd></div>
+    <div><dt>Shared contract</dt><dd>The voice protocol types are private to <code>apps/felan</code>. The Swift client needs published schemas and sample messages to test against.</dd></div>
+  </dl>
+
+  <h2>Build order</h2>
+  <dl class="defs">
+    <div><dt>First release</dt><dd>The icon, searchable sessions that open in your terminal, limits, notifications and daemon controls. Then voice: the key in every app, calls, the voice panel and the first-run permissions. Test the mic permission before anything else, because a separate process opens the mic and macOS has to ask for it in Felan's name.</dd></div>
+    <div><dt>Later</dt><dd>Reading a session and typing into it inside the panel, and answering a question with a click. Both need the app to show session history with live events, Markdown and tool steps, which is the largest part.</dd></div>
+  </dl>
+  <p class="fine">The icons are Apple's SF Symbols. Apple licenses them only for mock-ups of user interfaces for software that runs on Apple platforms, so don't extract them from this page for any other use.</p>
+</main>
+
+<script>
+%%JS%%
+</script>
+</body>
+</html>
