@@ -43,7 +43,7 @@ private let active = """
     phase: .listening, mode: .pushToTalk, micMuted: true, focus: "session-1",
     captions: [Caption(id: "1", speaker: .user, text: "Check 🦋", final: false),
                Caption(id: "2", speaker: .action, text: "Opening session", final: true)],
-    provider: "openai", key: "right-option", notice: "Testing", error: "Test error"
+    provider: "openai", key: "right-option", model: "openai/test", voice: "ash", notice: "Testing", error: "Test error"
   ))
   for command: VoiceCommand in [.callStart, .callEnd, .focus(session: "test/id"), .focus(session: nil), .window(focused: false)] {
     try await client.send(command)
@@ -51,6 +51,44 @@ private let active = """
   try await engine
   #expect(await statuses.next() == nil)
   await #expect(throws: VoiceError.disconnected) { try await client.send(.callStart) }
+}
+
+@Test func testVoiceSettingsChoicesAndChanges() async throws {
+  let root = try VoiceTestRoot()
+  let server = try VoiceTestServer(root: root)
+  let client = VoiceClient(felanPath: nil, version: "1.2.3", agentDir: root.url.path)
+  let status = """
+    {"type":"status","status":{"phase":"off","mode":"idle","micMuted":true,"sessions":[],"captions":[],
+    "settings":{"provider":"openai-codex","model":"gpt-live","key":"right-option","language":"bg","updates":"after-you-speak"},
+    "choices":{"models":[{"model":"openai-codex/gpt-live","label":"GPT-Live","available":true,"voices":["cove"]},
+    {"model":"openai/other","label":"Other","available":false,"reason":"Sign in first.","voices":[]}],
+    "languages":[{"id":"bg","label":"Bulgarian"}]}}}
+    """.replacingOccurrences(of: "\n", with: "")
+
+  async let engine: Void = server.serve { peer in
+    try acceptHello(from: peer, status: status)
+    try peer.expectFrame(#"{"type":"command","command":{"type":"settings","settings":{"model":"openai-codex/gpt-live"}}}"#)
+    try peer.expectFrame(#"{"type":"command","command":{"type":"settings","settings":{"voice":null}}}"#)
+    try peer.expectFrame(#"{"type":"command","command":{"type":"settings","settings":{"voice":"cove"}}}"#)
+    try peer.expectFrame(#"{"type":"command","command":{"type":"settings","settings":{"language":null}}}"#)
+    try peer.expectFrame(#"{"type":"command","command":{"type":"settings","settings":{"language":"bg"}}}"#)
+    try peer.expectFrame(#"{"type":"command","command":{"type":"settings","settings":{"updates":"after-you-speak"}}}"#)
+  }
+
+  try await client.connect()
+  var statuses = await client.statuses().makeAsyncIterator()
+  #expect(await statuses.next() == VoiceStatus(
+    micMuted: true, provider: "openai-codex", key: "right-option", model: "openai-codex/gpt-live", language: "bg", updates: .afterYouSpeak,
+    choices: VoiceChoices(models: [
+      .init(model: "openai-codex/gpt-live", label: "GPT-Live", available: true, voices: ["cove"]),
+      .init(model: "openai/other", label: "Other", available: false, reason: "Sign in first.", voices: []),
+    ], languages: [.init(id: "bg", label: "Bulgarian")])
+  ))
+  for change: VoiceSettingChange in [.model("openai-codex/gpt-live"), .voice(nil), .voice("cove"), .language(nil), .language("bg"),
+                                     .updates(.afterYouSpeak)] {
+    try await client.send(.setting(change))
+  }
+  try await engine
 }
 
 @Test func testVoiceReconnectFinishesPreviousStream() async throws {

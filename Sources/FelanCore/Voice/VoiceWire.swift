@@ -48,7 +48,11 @@ enum VoiceWire {
   private struct Status: Decodable {
     struct Settings: Decodable {
       let provider: String
+      let model: String
       let key: String
+      let voice: String?
+      let language: String?
+      let updates: VoiceUpdateDelivery?
     }
 
     let phase: VoicePhase
@@ -57,12 +61,15 @@ enum VoiceWire {
     let focus: String?
     let captions: [Caption]
     let settings: Settings?
+    let choices: VoiceChoices?
     let notice: String?
     let error: String?
 
     var model: VoiceStatus {
       VoiceStatus(phase: phase, mode: mode, micMuted: micMuted, focus: focus, captions: captions,
-                  provider: settings?.provider, key: settings?.key, notice: notice, error: error)
+                  provider: settings?.provider, key: settings?.key, model: settings.map { "\($0.provider)/\($0.model)" },
+                  voice: settings?.voice, language: settings?.language, updates: settings?.updates ?? .immediate,
+                  choices: choices, notice: notice, error: error)
     }
   }
 
@@ -70,6 +77,24 @@ enum VoiceWire {
     let type: String
     var session: String?
     var focused: Bool?
+    var settings: SettingsUpdate?
+  }
+
+  /// Encodes one field, with an explicit null to clear the voice or language.
+  private struct SettingsUpdate: Encodable {
+    let change: VoiceSettingChange
+
+    private enum Key: String, CodingKey { case model, voice, language, updates }
+
+    func encode(to encoder: any Encoder) throws {
+      var container = encoder.container(keyedBy: Key.self)
+      switch change {
+      case let .model(model): try container.encode(model, forKey: .model)
+      case let .voice(voice): try container.encode(voice, forKey: .voice)
+      case let .language(language): try container.encode(language, forKey: .language)
+      case let .updates(updates): try container.encode(updates, forKey: .updates)
+      }
+    }
   }
 
   private struct CommandFrame: Encodable {
@@ -103,6 +128,7 @@ enum VoiceWire {
     case .callEnd: Command(type: "call.end")
     case let .focus(session): Command(type: "focus", session: session)
     case let .window(focused): Command(type: "window", focused: focused)
+    case let .setting(change): Command(type: "settings", settings: SettingsUpdate(change: change))
     }
     return try encode(CommandFrame(command: command))
   }

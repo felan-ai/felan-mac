@@ -143,7 +143,10 @@ struct SettingsForm: View {
         Text(verbatim: model.opener.explanation)
       }
 
-      Section("Voice") {
+      Section {
+        if let choices = model.voice.choices, model.canChangeVoiceSettings {
+          voicePickers(choices)
+        }
         LabeledContent {
           Text("Right ⌥")
         } label: {
@@ -152,6 +155,12 @@ struct SettingsForm: View {
         LabeledContent("Microphone", value: AVCaptureDevice.default(for: .audio)?.localizedName ?? "Not found")
         if let provider = model.voice.provider, !provider.isEmpty {
           LabeledContent("Voice login", value: provider)
+        }
+      } header: {
+        Text("Voice")
+      } footer: {
+        if model.canChangeVoiceSettings {
+          Text("Changes are saved to Felan. A new model, voice or language applies from the next call.")
         }
       }
 
@@ -171,6 +180,43 @@ struct SettingsForm: View {
     let abbreviated = (path as NSString).abbreviatingWithTildeInPath
     guard let version = model.tools.felanVersion else { return abbreviated }
     return "\(version) · \(abbreviated)"
+  }
+
+  @ViewBuilder
+  private func voicePickers(_ choices: VoiceChoices) -> some View {
+    let current = choices.models.first { $0.model == model.voice.model }
+    if choices.models.count > 1 {
+      Picker("Voice model", selection: Binding(get: { model.voice.model ?? "" }, set: { model.setVoiceSetting(.model($0)) })) {
+        ForEach(choices.models) { option in
+          Text(verbatim: option.available ? option.label : "\(option.label) (not signed in)").tag(option.model)
+            .disabled(!option.available)
+        }
+      }
+      .pickerStyle(.menu)
+    }
+    if let current, !current.voices.isEmpty {
+      Picker("Voice", selection: Binding(get: { model.voice.voice ?? "" }, set: { model.setVoiceSetting(.voice($0.isEmpty ? nil : $0)) })) {
+        Text("Provider default").tag("")
+        ForEach(current.voices, id: \.self) { voice in
+          Text(verbatim: voice).tag(voice)
+        }
+      }
+      .pickerStyle(.menu)
+    }
+    Picker(selection: Binding(get: { model.voice.language ?? "" }, set: { model.setVoiceSetting(.language($0.isEmpty ? nil : $0)) })) {
+      Text("Auto").tag("")
+      ForEach(choices.languages) { language in
+        Text(verbatim: language.label).tag(language.id)
+      }
+    } label: {
+      settingLabel("Language", note: "Auto answers in the language you speak.")
+    }
+    .pickerStyle(.menu)
+    Picker("Session updates", selection: Binding(get: { model.voice.updates }, set: { model.setVoiceSetting(.updates($0)) })) {
+      Text("Speak right away").tag(VoiceUpdateDelivery.immediate)
+      Text("Wait until I next speak").tag(VoiceUpdateDelivery.afterYouSpeak)
+    }
+    .pickerStyle(.menu)
   }
 
   private func settingLabel(_ title: LocalizedStringKey, note: LocalizedStringKey) -> some View {

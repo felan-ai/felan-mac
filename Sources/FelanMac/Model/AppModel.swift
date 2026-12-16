@@ -377,6 +377,19 @@ final class AppModel {
     openAtLogin = LoginItem.isEnabled
   }
 
+  /// True when the running voice engine accepts settings changes.
+  var canChangeVoiceSettings: Bool { voiceConnection != nil && voice.choices != nil }
+
+  /// The engine saves the change to Felan's global voice settings and reports it back in its status.
+  func setVoiceSetting(_ change: VoiceSettingChange) {
+    guard canChangeVoiceSettings, let voiceConnection else { return }
+    Task {
+      do { try await voiceConnection.send(.setting(change)) } catch {
+        Self.logger.error("Could not change the voice settings: \(error.localizedDescription, privacy: .private)")
+      }
+    }
+  }
+
   func setNotifyWhenWaiting(_ on: Bool) {
     notifyWhenWaiting = on
     defaults.set(on, forKey: Preference.notifyWhenWaiting)

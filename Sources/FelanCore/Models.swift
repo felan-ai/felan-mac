@@ -105,6 +105,60 @@ public enum VoiceMode: String, Sendable, Codable, Equatable {
   case pushToTalk = "push-to-talk"
 }
 
+public enum VoiceUpdateDelivery: String, Sendable, Codable, Equatable, CaseIterable {
+  case immediate
+  case afterYouSpeak = "after-you-speak"
+}
+
+/// Settings the voice engine can change, with the options it offers.
+public struct VoiceChoices: Sendable, Equatable, Decodable {
+  public struct Model: Sendable, Equatable, Decodable, Identifiable {
+    /// `<provider>/<id>`.
+    public var model: String
+    public var label: String
+    public var available: Bool
+    public var reason: String?
+    public var voices: [String]
+    public var defaultVoice: String?
+    public var id: String { model }
+
+    public init(model: String, label: String, available: Bool, reason: String? = nil, voices: [String], defaultVoice: String? = nil) {
+      self.model = model
+      self.label = label
+      self.available = available
+      self.reason = reason
+      self.voices = voices
+      self.defaultVoice = defaultVoice
+    }
+  }
+
+  public struct Language: Sendable, Equatable, Decodable, Identifiable {
+    public var id: String
+    public var label: String
+
+    public init(id: String, label: String) {
+      self.id = id
+      self.label = label
+    }
+  }
+
+  public var models: [Model]
+  public var languages: [Language]
+
+  public init(models: [Model], languages: [Language]) {
+    self.models = models
+    self.languages = languages
+  }
+}
+
+/// One settings change. A nil voice means the provider default; a nil language lets the model follow the speaker.
+public enum VoiceSettingChange: Sendable, Equatable {
+  case model(String)
+  case voice(String?)
+  case language(String?)
+  case updates(VoiceUpdateDelivery)
+}
+
 public struct Caption: Sendable, Equatable, Codable, Identifiable {
   public enum Speaker: String, Sendable, Codable { case user, felan, action }
   public var id: String
@@ -131,12 +185,21 @@ public struct VoiceStatus: Sendable, Equatable {
   public var provider: String?
   /// Key name from settings, such as `right-option`.
   public var key: String?
+  /// `<provider>/<id>` from settings.
+  public var model: String?
+  public var voice: String?
+  /// Language code from settings; nil follows the speaker.
+  public var language: String?
+  public var updates: VoiceUpdateDelivery
+  /// Nil when the engine predates settings changes or has not listed its models yet.
+  public var choices: VoiceChoices?
   public var notice: String?
   public var error: String?
 
   public init(phase: VoicePhase = .off, mode: VoiceMode = .idle, micMuted: Bool = false, focus: String? = nil,
-              captions: [Caption] = [], provider: String? = nil, key: String? = nil,
-              notice: String? = nil, error: String? = nil) {
+              captions: [Caption] = [], provider: String? = nil, key: String? = nil, model: String? = nil,
+              voice: String? = nil, language: String? = nil, updates: VoiceUpdateDelivery = .immediate,
+              choices: VoiceChoices? = nil, notice: String? = nil, error: String? = nil) {
     self.phase = phase
     self.mode = mode
     self.micMuted = micMuted
@@ -144,6 +207,11 @@ public struct VoiceStatus: Sendable, Equatable {
     self.captions = captions
     self.provider = provider
     self.key = key
+    self.model = model
+    self.voice = voice
+    self.language = language
+    self.updates = updates
+    self.choices = choices
     self.notice = notice
     self.error = error
   }
@@ -156,6 +224,7 @@ public enum VoiceCommand: Sendable, Equatable {
   case callEnd
   case focus(session: String?)
   case window(focused: Bool)
+  case setting(VoiceSettingChange)
 }
 
 // MARK: - Opening sessions
